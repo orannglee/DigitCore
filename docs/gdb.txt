@@ -1,0 +1,34 @@
+Breakpoint 1 at 0x215a: file src/engine.c, line 77.
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, forward (m=m@entry=0x555555559060 <m>, w=w@entry=0x7fffffffdfd0, pixels=pixels@entry=0x55555558dd10 "", n=n@entry=1, mode=mode@entry=FAST) at src/engine.c:77
+77	int forward(const Model *m, Workspace *w, const uint8_t *pixels, size_t n, Kernel mode) {
+$1 = 1
+$2 = {64, 28, 28, 0}
+0x0000555555556d64 in main (argc=<optimized out>, argv=<optimized out>) at src/main.c:118
+118	        if (!forward(&m, &w, x, 1, FAST))
+Value returned is $3 = 1
+$4 = {1.43624738e-05, 0.999696374, 5.34652499e-05, 1.18822705e-07, 1.71920892e-05, 3.64128914e-06, 2.53286771e-06, 0.000205232165, 4.58554496e-07, 6.58465615e-06}
+                            
+                            
+                :%-         
+                **          
+               +%.          
+              :%#           
+             .*%.           
+             +%=            
+            :%*             
+            *%-             
+           -%%.             
+           ##:              
+                            
+                            
+sample 2 | label 1 | prediction 1 | 99.970%
+[Inferior 1 (process 4167734) exited normally]

@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DigitCore · Рисунок</title>
+<style>body{background:#102036;color:#eef6ff;font:17px system-ui;max-width:480px;margin:4vh auto;padding:16px}canvas{width:min(360px,100%);background:black;touch-action:none;cursor:crosshair;border-radius:12px}button{padding:12px;background:#67e7c2;color:#123;border:0;border-radius:8px;font:bold 16px system-ui;margin:12px 4px 0 0}textarea{width:98%;background:#21344e;color:white}</style>
+<h1>DigitCore · 28 × 28</h1><p>Нарисуйте одну цифру крупно. Оставьте поля по краям.</p>
+<canvas id="pad" width="280" height="280"></canvas><br>
+<button id="copy">Копировать рисунок</button><button id="clear">Очистить</button>
+<p id="info">Mac: make live, затем после копирования — pbpaste | ./build/live</p><textarea id="pixels" readonly rows="3"></textarea>
+<script>
+const el=id=>document.getElementById(id), pad=el('pad'), g=pad.getContext('2d'), box=el('pixels'),info=el('info');
+g.strokeStyle='white';g.lineWidth=23;g.lineCap='round';
+let last=null;
+function paint(e){
+ const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)*280/r.width,y=(e.clientY-r.top)*280/r.height;
+ g.beginPath();g.moveTo(...(last||[x,y]));g.lineTo(x,y);g.stroke();last=[x,y];box.value='';info.textContent='Нажми «Копировать рисунок».';
+}
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);last=null;paint(e)};
+pad.onpointermove=e=>{if(last)paint(e)};
+pad.onpointerup=pad.onpointercancel=()=>last=null;
+el('clear').onclick=()=>{g.clearRect(0,0,280,280);box.value='';info.textContent='Нарисуй новую цифру.'};
+el('copy').onclick=()=>{
+ const a=g.getImageData(0,0,280,280).data, p=new Float64Array(784);
+ let mass=0,cx=0,cy=0;
+ for(let i=0;i<78400;i++){
+ const x=Math.floor(i%280/10),y=Math.floor(i/2800),v=a[i*4+3]/100;
+ p[y*28+x]+=v;mass+=v;cx+=x*v;cy+=y*v;
+ }
+ if(!mass){info.textContent='Сначала нарисуйте цифру.';return}
+ const dx=Math.round(13.5-cx/mass),dy=Math.round(13.5-cy/mass),s=new Uint8Array(784);
+ p.forEach((v,i)=>{const x=i%28+dx,y=Math.floor(i/28)+dy;if(x>=0&&x<28&&y>=0&&y<28)s[y*28+x]=Math.round(v)});
+ box.value=Array.from(s,v=>v.toString(16).padStart(2,'0')).join('');box.select();
+ let ok=false;try{ok=document.execCommand('copy')}catch{}
+ info.textContent=ok?'Скопировано. Mac: pbpaste | ./build/live · Linux: вставьте в ./build/live и нажмите Enter.':'Скопируйте выделенный текст (⌘C или Ctrl+C). Mac: pbpaste | ./build/live';
+};
+</script>

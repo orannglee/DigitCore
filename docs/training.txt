@@ -1,0 +1,9 @@
+gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -Isrc -O3 -ffp-contract=off src/train.c src/core.c -lm -o build/train
+./build/train
+epoch 1 lr 0.04000 train loss 0.333982
+epoch 2 lr 0.02667 train loss 0.167715
+epoch 3 lr 0.02000 train loss 0.107366
+epoch 4 lr 0.01600 train loss 0.080811
+epoch 5 lr 0.01333 train loss 0.065013
+epoch 6 lr 0.01143 train loss 0.053025
+epoch 7 lr 0.01000 train loss 0.043781

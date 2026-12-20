@@ -1,0 +1,18 @@
+gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -Isrc -O3 -ffp-contract=off tests/test.c src/core.c src/engine.c -lm -o build/test
+./build/test
+PASS  tensor bounds, ownership, 2x3 * 3x2, shape rejection
+PASS  stable softmax, NaN and empty input
+PASS  corrupt IDX, invalid label, truncated/NaN/oversized weights
+PASS  32 images, identical classes, max error 0, 32 correct
+./build/test full
+PASS  tensor bounds, ownership, 2x3 * 3x2, shape rejection
+PASS  stable softmax, NaN and empty input
+PASS  corrupt IDX, invalid label, truncated/NaN/oversized weights
+PASS  10000 images, identical classes, max error 0, 9735 correct
+gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -Isrc -Og -g3 src/core.c src/engine.c src/main.c -lm -o build/debug
+gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -Isrc -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all tests/test.c src/core.c src/engine.c -lm -o build/sanitize
+ASAN_OPTIONS=detect_leaks=1 ./build/sanitize
+PASS  tensor bounds, ownership, 2x3 * 3x2, shape rejection
+PASS  stable softmax, NaN and empty input
+PASS  corrupt IDX, invalid label, truncated/NaN/oversized weights
+PASS  32 images, identical classes, max error 0, 32 correct

@@ -1,0 +1,53 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DigitCore · Матрицы</title>
+<style>
+body{font:16px system-ui;background:#101823;color:#eef6ff;margin:4vh auto;padding:0 3vw;max-width:1050px}
+header,main,section{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+main{gap:28px;margin:20px 0} h1{font-size:26px} h2{color:#71dfcc;font-size:18px}
+select,button,textarea{font:inherit;color:inherit;background:#24374a;border:none;border-radius:8px;padding:10px}
+button{cursor:pointer}#copy{background:#71dfcc;color:#102332;font-weight:bold}
+.grid{display:grid;gap:5px}canvas{width:min(10vw,110px);height:auto;touch-action:none;background:#05090e;border-radius:6px;outline:1px solid #415466}
+canvas:hover{outline:2px solid #71dfcc}#info{color:#ffda8b}textarea{width:90%}
+</style>
+<h1>DigitCore - Матрицы</h1>
+<p>По одной цифре 0–9 в каждой клетке. Двойной щелчок очищает клетку.</p>
+<header>Строк A <select id="m"></select> Столбцов A / строк B <select id="k"></select> Столбцов B <select id="n"></select> <button id="reset">Очистить всё</button></header>
+<main><div><h2 id="ta"></h2><div class="grid" id="a"></div></div><b>×</b><div><h2 id="tb"></h2><div class="grid" id="b"></div></div></main>
+<section><button id="copy">Копировать обе матрицы</button><code>sh pen.sh · после копирования нажмите Enter</code></section><p id="info"></p><textarea id="buf" hidden readonly></textarea>
+<script>
+const $=s=>document.getElementById(s),dims=['m','k','n'],cells=[];
+function clearMsg(){$('buf').hidden=true;$('info').textContent=''}
+function add(id,i,cols){
+ const c=document.createElement('canvas');c.width=c.height=140;$(id).append(c);cells.push(c);
+ c.title=id.toUpperCase()+'['+(1+Math.floor(i/cols))+','+(1+i%cols)+']';
+ const g=c.getContext('2d');g.lineWidth=14;g.lineCap='round';g.strokeStyle='white';
+ let prev=null;
+ function paint(e){const r=c.getBoundingClientRect(),p=[(e.clientX-r.left)*140/r.width,(e.clientY-r.top)*140/r.height];
+ g.beginPath();g.moveTo(...(prev||p));g.lineTo(...p);g.stroke();prev=p;clearMsg()}
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);paint(e)};
+ c.onpointermove=e=>{if(prev)paint(e)};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>prev=null;
+ c.ondblclick=()=>{g.clearRect(0,0,140,140);clearMsg()};
+}
+function setup(){clearMsg();cells.length=0;const [m,k,n]=dims.map(s=>+$(s).value);
+ for(const [id,r,t] of [['a',m,k],['b',k,n]]){
+ $('t'+id).textContent=id.toUpperCase()+'  ·  '+r+' × '+t;$(id).replaceChildren();$(id).style.gridTemplateColumns='repeat('+t+',auto)';
+ for(let i=0;i<r*t;i++)add(id,i,t)}}
+for(const s of dims){for(let i=1;i<=4;i++)$(s).add(new Option(i,i,false,i===2));$(s).onchange=setup}
+$('reset').onclick=setup;setup();
+function pixels(c){
+ const g=c.getContext('2d'),d=g.getImageData(0,0,140,140).data;
+ let l=140,t=140,r=-1,b=-1;
+ for(let i=0;i<19600;i++)if(d[4*i+3]){const x=i%140,y=Math.floor(i/140);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+ if(r<0)return '';
+ const w=r-l+1,h=b-t+1,z=20/Math.max(w,h),tmp=document.createElement('canvas');tmp.width=tmp.height=28;
+ const ctx=tmp.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(c,l,t,w,h,14-w*z/2,14-h*z/2,w*z,h*z);
+ const data=ctx.getImageData(0,0,28,28).data;
+ return Array.from({length:784},(_,i)=>data[4*i+3].toString(16).padStart(2,'0')).join('')
+}
+$('copy').onclick=()=>{
+ const lines=[dims.map(s=>$(s).value).join('')];
+ for(const c of cells){const p=pixels(c);if(!p){$('info').textContent='Заполни '+c.title;return}lines.push(p)}
+ const box=$('buf');box.value=lines.join('\n')+'\n';box.hidden=false;box.select();
+ let ok=false;try{ok=document.execCommand('copy')}catch{}
+ box.hidden=ok;$('info').textContent=ok?'Скопировано. Вернись в терминал и нажми Enter.':'Нажми ⌘C, затем запусти команду в терминале.'
+};
+</script></html>
